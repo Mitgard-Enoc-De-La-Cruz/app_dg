@@ -1,3 +1,5 @@
+import 'package:intl/intl.dart';
+
 class Attendance {
   final int id;
   final int usuarioId;
@@ -24,11 +26,20 @@ class Attendance {
   });
 
   factory Attendance.fromJson(Map<String, dynamic> json) {
+    DateTime parseHoraPeru(String dateString) {
+      final fechaUtc = DateTime.parse(dateString);
+      return fechaUtc.subtract(Duration(hours: 5)); // Restar 5 horas para Perú
+    }
+
+    // Debug para verificar la conversión
+    final fechaConvertida = parseHoraPeru(json['fecha']);
+    final horaConvertida = parseHoraPeru(json['hora']);
+
     return Attendance(
       id: json['id'],
       usuarioId: json['usuario_id'],
-      fecha: DateTime.parse(json['fecha']),
-      hora: DateTime.parse(json['hora']),
+      fecha: fechaConvertida,
+      hora: horaConvertida,
       tipoRegistro: json['tipo_registro'],
       metodoRegistro: json['metodo_registro'],
       creadoPor: json['creado_por'],
@@ -51,5 +62,23 @@ class Attendance {
       'nombre_completo': nombreCompleto,
       'cargo': cargo,
     };
+  }
+
+  String get fechaFormateada {
+    return DateFormat('dd/MM/yyyy').format(fecha);
+  }
+
+  String get horaFormateada {
+    return DateFormat('HH:mm:ss').format(hora);
+  }
+
+  String get fechaHoraFormateada {
+    return DateFormat('dd/MM/yyyy HH:mm:ss').format(hora);
+  }
+
+  // Para debugging
+  @override
+  String toString() {
+    return 'Attendance{id: $id, hora: $horaFormateada, tipo: $tipoRegistro}';
   }
 }
